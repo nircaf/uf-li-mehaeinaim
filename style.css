@@ -28,7 +28,7 @@ background:linear-gradient(to top,#f2a33a 0,#f6825b 14%,#f49bb0 28%,#8fd3dc 44%,
 /* פשקוויל */
 #app{position:relative;z-index:2;width:min(100%,480px);margin:auto;padding:max(14px,env(safe-area-inset-top)) 14px 250px}
 #app.wide{width:min(100%,600px);padding-bottom:40px}
-.poster{background:var(--paper);border:3px solid var(--ink);outline:9px solid var(--ink);outline-offset:-16px;padding:26px 26px 24px;text-align:center;box-shadow:0 10px 0 #0003;position:relative}
+.poster{overflow:clip;background:var(--paper);border:3px solid var(--ink);outline:9px solid var(--ink);outline-offset:-16px;padding:26px 26px 24px;text-align:center;box-shadow:0 10px 0 #0003;position:relative}
 .poster+.poster{margin-top:16px}
 .poster h1{font-size:clamp(50px,16.5vw,80px);line-height:.86;margin:10px 0 12px}
 .poster h2{font-size:32px;margin-bottom:12px}
