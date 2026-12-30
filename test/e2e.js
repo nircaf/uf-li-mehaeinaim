@@ -4,7 +4,7 @@ const { QUESTIONS: Q } = require('../questions.js'), root = path.join(__dirname,
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': mime[path.extname(f)] || 'text/plain' }); r.end(b); }); }).listen(0);
-  const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), errors = [];
+  const url = process.env.URL || `http://localhost:${srv.address().port}/`, b = await chromium.launch(), errors = [];
   const open = async (vp, hash = '') => { const c = await b.newContext({ viewport: vp, locale: 'he-IL', permissions: ['clipboard-read', 'clipboard-write'] }); const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); await p.addInitScript(() => { delete Navigator.prototype.share; }); await p.goto(url + hash); return p; };
   const shot = async (p, n, wait = 2100) => { if (out) { await p.waitForTimeout(wait); await p.screenshot({ path: `${out}/${n}.png` }); } const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(o <= 0, n + ' overflow ' + o); };
   const play = async (p, choose, shots) => {

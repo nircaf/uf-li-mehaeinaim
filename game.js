@@ -87,7 +87,7 @@
   }
 
   function start(mode, qs, extra = {}) {
-    game = { mode, qs, i: 0, score: 0, log: [], oath: 1, ...extra };
+    game = { mode, qs, i: 0, score: 0, log: [], oath: 2, ...extra };
     fly(0); ask();
   }
 
@@ -125,8 +125,8 @@
       $('a').value = ''; $('a').focus();
       if (game.oath && text.length > 1) {
         $('oath').innerHTML = `<button class="link" id="swear"></button>`;
-        $('swear').textContent = `נשבע באמא ש״${text}״ נכון (${OATH} נק׳, פעם אחת בטיסה)`;
-        on('swear', () => { if (over) return; game.oath = 0; finish(text, OATH, null); });
+        $('swear').textContent = `נשבע באמא ש״${text}״ נכון (${OATH} נק׳, ${game.oath === 2 ? 'נשארו 2 שבועות' : 'שבועה אחרונה'})`;
+        on('swear', () => { if (over) return; game.oath--; finish(text, OATH, null); });
       }
     });
   }
@@ -137,6 +137,7 @@
     pts ? sfx.good(pts) : sfx.fart(); fly(game.score);
     const last = game.i === 6, top = q.answers.slice(0, 4);
     if (listed && !top.includes(listed)) top.push(listed);
+    top.sort((a, b) => b.pts - a.pts);
     view(`${hud()}<section class="poster"><p class="cry">${esc(q.q)}</p>
       <div class="stamp">${pts ? '+' + pts * 10 + ' מ׳' : 'נתקעת'}</div>
       <p><b>${pts ? `״${esc(text)}״. ` : ''}${pts ? (listed ? from(PRAISE, pts) : 'נשבעת באמא. מקווים שהיא בסדר') : 'נגמר הזמן ולא יצא לך כלום מהפה.'}</b></p>

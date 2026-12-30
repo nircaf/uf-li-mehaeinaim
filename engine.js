@@ -18,19 +18,39 @@ const Engine = (() => {
     return p[b.length];
   }
 
-  /* קודם התאמה מדויקת, אחר כך ביטוי שמוכל בתשובה, ורק בסוף סלחנות לשגיאות כתיב */
+  const FILLER = new Set(['יא', 'איזה', 'איזו', 'חתיכת', 'את', 'אתה', 'של', 'זה', 'סתמ', 'פשוט', 'ממש', 'כאילו', 'נראה', 'לי', 'כמו', 'עמ']);
+  const strip = s => { const w = s.split(' '); while (w.length > 1 && FILLER.has(w[0])) w.shift(); return w.join(' '); };
+  /* אותיות שימוש בתחילת הביטוי: בכוס, לתחת, והזין */
+  const noPrefix = s => /^[ובכלמשה]/.test(s) && s.split(' ')[0].length > 3 ? s.slice(1) : s;
+  /* יחיד ורבים, זכר ונקבה */
+  const stem = s => s.split(' ').map(w => w.length > 4 ? w.replace(/(ימ|ות|ית|ה|ת)$/, '') : w).join(' ');
+
+  const cache = new WeakMap();
+  function keys(question) {
+    let k = cache.get(question);
+    if (!k) cache.set(question, k = question.answers.flatMap(a => a.names.map(n => { const s = norm(n); return { a, k: s, b: bare(s), s: stem(bare(s)) }; })));
+    return k;
+  }
+
+  /* מהמדויק לסלחני: זהה, מוכל, בלי אותיות שימוש, רבים/נקבה, ובסוף שגיאות כתיב */
   function match(question, input) {
     const x = norm(input), bx = bare(x);
     if (!x) return null;
-    const all = question.answers.flatMap(a => a.names.map(n => ({ a, k: norm(n) })));
-    const exact = all.find(e => e.k === x) || all.find(e => bare(e.k) === bx);
+    const all = keys(question), core = strip(x), np = noPrefix(core);
+    const exact = all.find(e => e.k === x) || all.find(e => e.b === bx) || all.find(e => e.k === core) || all.find(e => e.b === bare(core));
     if (exact) return exact.a;
-    const inside = all.filter(e => e.k.length >= 3 && (` ${x} `.includes(` ${e.k} `) || ` ${bx} `.includes(` ${bare(e.k)} `)))
-      .sort((p, q) => q.k.length - p.k.length)[0];
+    const inside = all.filter(e => e.k.length >= 3 && (` ${x} `.includes(` ${e.k} `) || ` ${bx} `.includes(` ${e.b} `)))
+      .sort((p, q) => q.k.length - p.k.length || q.a.pts - p.a.pts)[0];
     if (inside) return inside.a;
+    const loose = all.find(e => e.k === np) || all.find(e => e.s === stem(bare(core))) || all.find(e => e.s === stem(np));
+    if (loose) return loose.a;
+    /* מילה מרכזית עם אות שימוש באמצע משפט: התקשרתי לאקסית */
+    const nx = ` ${x.split(' ').map(w => w.length > 4 ? noPrefix(w) : w).join(' ')} `;
+    const word = x.includes(' ') && all.filter(e => e.k.length >= 4 && nx.includes(` ${e.k} `)).sort((p, q) => q.k.length - p.k.length)[0];
+    if (word) return word.a;
     let best = null, bd = 9;
     for (const e of all) {
-      const allow = e.k.length >= 9 ? 2 : e.k.length >= 5 ? 1 : 0;
+      const allow = e.k.length >= 9 ? 2 : e.k.length >= 6 || (e.k.length === 5 && x.length >= 5 && x[0] === e.k[0] && x[4] === e.k[4]) ? 1 : 0;
       const d = dist(x, e.k);
       if (d <= allow && d < bd) { bd = d; best = e.a; }
     }

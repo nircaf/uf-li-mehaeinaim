@@ -71,4 +71,4 @@ const QUESTIONS = RAW.trim().split('\n').map((line, id) => {
   const n = list.length - 1;
   return { id, cat, q, quip, answers: list.map((names, i) => ({ names, pts: Math.round(100 - 90 * i / n) })) };
 });
-if (typeof module !== 'undefined') module.exports = { QUESTIONS };
+if (typeof module !== 'undefined') { module.exports = { QUESTIONS }; globalThis.QUESTIONS = QUESTIONS; }
