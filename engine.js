@@ -45,8 +45,8 @@ const Engine = (() => {
     const loose = all.find(e => e.k === np) || all.find(e => e.s === stem(bare(core))) || all.find(e => e.s === stem(np));
     if (loose) return loose.a;
     /* מילה מרכזית עם אות שימוש באמצע משפט: התקשרתי לאקסית */
-    const nx = ` ${x.split(' ').map(w => w.length > 4 ? noPrefix(w) : w).join(' ')} `;
-    const word = x.includes(' ') && all.filter(e => e.k.length >= 4 && nx.includes(` ${e.k} `)).sort((p, q) => q.k.length - p.k.length)[0];
+    const nx = ` ${x.split(' ').map(w => stem(w.length > 4 ? noPrefix(w) : w)).join(' ')} `;
+    const word = x.includes(' ') && all.filter(e => e.k.length >= 4 && nx.includes(` ${e.s} `)).sort((p, q) => q.k.length - p.k.length)[0];
     if (word) return word.a;
     let best = null, bd = 9;
     for (const e of all) {
