@@ -1,7 +1,5 @@
 {
   const SECONDS = 25, KEY = 'ufli:v1', OATH = 25;
-  /* בגרסת claude.ai הדף רץ בתוך מסגרת, אז קישורים צריכים כתובת קבועה */
-  const ARTIFACT_URL = 'https://claude.ai/artifact/V1GgAckT4zxg3aWZLxSY49';
   const app = document.getElementById('app'), hero = document.getElementById('hero'), world = document.getElementById('world');
   const RANKS = [
     [650, 'רקיע שביעי. אלוהים ביקש חתימה'], [560, 'יושב על ענן ומקלל בנחת'], [460, 'המלאכים מתחילים להתלונן'],
@@ -158,7 +156,6 @@
     save(); results(run);
   }
 
-  const shareBase = () => /claude/.test(location.hostname) && ARTIFACT_URL ? ARTIFACT_URL : location.href.split('#')[0];
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast('הועתק. עכשיו תדביק להם בוואטסאפ'); }
     catch {
@@ -179,9 +176,9 @@
       <div class="two"><button class="btn ink" id="again">טיסה חדשה</button><button class="btn" id="home">הביתה</button></div></section>
       <section class="poster"><h2>מה יצא לך מהפה</h2>${rows(run.log)}</section>`, true);
     on('share', async () => {
-      const url = shareBase() + '#' + Engine.encode(run.log.map(l => l[0]), run.score, run.name);
+      const url = location.href.split('#')[0] + '#' + Engine.encode(run.log.map(l => l[0]), run.score, run.name);
       const text = `עפתי ${num(run.score * 10)} מטר ב״עוף לי מהעיניים״. ${from(RANKS, run.score)}.\nבוא נראה אותך, יא אפס:`;
-      if (navigator.share && !/claude/.test(location.hostname)) { try { return await navigator.share({ text, url }); } catch (e) { if (e.name === 'AbortError') return; } }
+      if (navigator.share) { try { return await navigator.share({ text, url }); } catch (e) { if (e.name === 'AbortError') return; } }
       copy(`${text}\n${url}`);
     });
     on('again', () => { duel = null; if (/^#d-/.test(location.hash)) window.history.replaceState(null, '', location.pathname); start('free', Engine.pick(QUESTIONS, store.seen, Math.random)); });
